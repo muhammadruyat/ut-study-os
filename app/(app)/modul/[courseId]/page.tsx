@@ -5,7 +5,6 @@ import ModuleVault from '@/components/module-vault';
 import { createClient } from '@/utils/supabase/server';
 import type { ModuleNote } from '@/lib/types';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Catatan Modul | UT Study OS' };
 
 export default async function CourseNotesPage({ params }: { params: Promise<{ courseId: string }> }) {

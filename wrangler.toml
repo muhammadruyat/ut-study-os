@@ -1,4 +1,9 @@
 name = "ut-study-os"
-compatibility_date = "2025-03-01"
+main = ".open-next/worker.js"
+compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = ".vercel/output/static"
+assets = { directory = ".open-next/assets", binding = "ASSETS" }
+
+# Jangan menulis secret atau URL proyek di file ini.
+# NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY diisi lewat dashboard Cloudflare
+# (Build variables dan Runtime variables), atau lewat .env.local untuk pengembangan lokal.

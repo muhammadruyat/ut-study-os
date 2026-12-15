@@ -4,7 +4,6 @@ import { createClient } from '@/utils/supabase/server';
 import { getActiveSemester, getCourses } from '@/lib/data';
 import { defaultTargetDate } from '@/lib/pacer';
 
-export const runtime = 'edge';
 export const metadata = { title: 'BMP dan Catatan | UT Study OS' };
 
 export default async function ModulPage() {

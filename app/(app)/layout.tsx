@@ -4,8 +4,6 @@ import BottomNav from '@/components/bottom-nav';
 import MobileHeader from '@/components/mobile-header';
 import { createClient } from '@/utils/supabase/server';
 
-export const runtime = 'edge';
-
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const {

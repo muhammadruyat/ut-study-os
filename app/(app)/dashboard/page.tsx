@@ -15,7 +15,6 @@ import { getActiveSemester, getCoursesWithSessions } from '@/lib/data';
 import { daysUntil, formatDateId, formatMinutes, todayWib, toMinutes } from '@/lib/date';
 import { computePace, defaultTargetDate } from '@/lib/pacer';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Command Center | UT Study OS' };
 
 type Step = { id: string; step_order: number; title: string; is_completed: boolean };

@@ -3,7 +3,6 @@ import CourseManager from '@/components/course-manager';
 import { createClient } from '@/utils/supabase/server';
 import { getActiveSemester, getCoursesWithSessions } from '@/lib/data';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Mata Kuliah | UT Study OS' };
 
 export default async function MatkulPage() {

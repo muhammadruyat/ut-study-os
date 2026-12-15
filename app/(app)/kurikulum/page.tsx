@@ -6,7 +6,6 @@ import { createClient } from '@/utils/supabase/server';
 import { getActiveSemester } from '@/lib/data';
 import type { AdminStep, CourseResult } from '@/lib/types';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Kurikulum dan Administrasi | UT Study OS' };
 
 export default async function KurikulumPage() {

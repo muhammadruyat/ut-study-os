@@ -4,7 +4,6 @@ import { createClient } from '@/utils/supabase/server';
 import { getActiveSemester } from '@/lib/data';
 import type { Cashflow } from '@/lib/types';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Dana Kuliah | UT Study OS' };
 
 export default async function DanaPage() {

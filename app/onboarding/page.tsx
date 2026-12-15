@@ -3,7 +3,6 @@ import { CalendarPlus } from 'lucide-react';
 import { createClient } from '@/utils/supabase/server';
 import { createSemester } from './actions';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Semester Aktif | UT Study OS' };
 
 export default async function OnboardingPage({

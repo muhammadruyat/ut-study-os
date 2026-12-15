@@ -4,7 +4,6 @@ import { createClient } from '@/utils/supabase/server';
 import { todayWib } from '@/lib/date';
 import type { DailyBlock } from '@/lib/types';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Time-Blocking | UT Study OS' };
 
 export default async function WaktuPage({ searchParams }: { searchParams: Promise<{ tanggal?: string }> }) {

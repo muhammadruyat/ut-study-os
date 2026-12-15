@@ -3,7 +3,6 @@ import TutonMatrix from '@/components/tuton-matrix';
 import { createClient } from '@/utils/supabase/server';
 import { getActiveSemester, getCoursesWithSessions } from '@/lib/data';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Matriks Tuton | UT Study OS' };
 
 export default async function TutonPage() {

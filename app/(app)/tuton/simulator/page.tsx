@@ -3,7 +3,6 @@ import GradeSimulator from '@/components/grade-simulator';
 import { createClient } from '@/utils/supabase/server';
 import { getActiveSemester, getCoursesWithSessions } from '@/lib/data';
 
-export const runtime = 'edge';
 export const metadata = { title: 'Simulator Nilai | UT Study OS' };
 
 export default async function SimulatorPage() {
