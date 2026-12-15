@@ -1,3 +1,8 @@
 import { defineCloudflareConfig } from '@opennextjs/cloudflare';
 
-export default defineCloudflareConfig();
+// Script "build" di package.json memanggil `opennextjs-cloudflare build`,
+// jadi perintah build Next.js harus ditentukan eksplisit agar tidak rekursif.
+export default {
+  ...defineCloudflareConfig(),
+  buildCommand: 'npx next build',
+};
