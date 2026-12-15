@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isOwnerEmail } from '@/utils/owner';
 
 const AUTH_PAGES = ['/login', '/register'];
 
@@ -28,6 +29,17 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Kunci single-owner: jika OWNER_EMAIL diisi, tolak sesi milik email lain.
+  if (user && !isOwnerEmail(user.email)) {
+    await supabase.auth.signOut({ scope: 'local' });
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    url.search = '?error=not_owner';
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  }
 
   const path = request.nextUrl.pathname;
   const isAuthPage = AUTH_PAGES.includes(path);

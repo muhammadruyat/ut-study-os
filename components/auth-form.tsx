@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { GraduationCap, Loader2 } from 'lucide-react';
@@ -14,6 +14,13 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('error');
+    if (code === 'not_owner') {
+      setError('Aplikasi ini hanya untuk pemilik. Email Anda tidak diizinkan.');
+    }
+  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,6 +54,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       if (error) return setError('Email atau kata sandi salah.');
     }
 
+    // Middleware menolak email non-owner (jika OWNER_EMAIL diisi) saat navigasi ini.
     router.replace('/dashboard');
     router.refresh();
   }
