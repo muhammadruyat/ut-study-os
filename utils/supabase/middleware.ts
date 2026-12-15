@@ -26,38 +26,38 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Redirect harus membawa cookie hasil refresh token, kalau tidak sesi bisa putus.
+  const redirectTo = (pathname: string, search = '') => {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname;
+    url.search = search;
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  };
+
+  let user;
+  try {
+    ({
+      data: { user },
+    } = await supabase.auth.getUser());
+  } catch {
+    // Supabase tidak terjangkau: jangan jatuhkan semua halaman dengan error 500.
+    return response;
+  }
 
   // Kunci single-owner: jika OWNER_EMAIL diisi, tolak sesi milik email lain.
   if (user && !isOwnerEmail(user.email)) {
     await supabase.auth.signOut({ scope: 'local' });
-    const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    url.search = '?error=not_owner';
-    const redirect = NextResponse.redirect(url);
-    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
-    return redirect;
+    return redirectTo('/login', '?error=not_owner');
   }
 
   const path = request.nextUrl.pathname;
   const isAuthPage = AUTH_PAGES.includes(path);
   const isPublic = isAuthPage || path.startsWith('/auth');
 
-  if (!user && !isPublic) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    url.search = '';
-    return NextResponse.redirect(url);
-  }
-
-  if (user && isAuthPage) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/dashboard';
-    url.search = '';
-    return NextResponse.redirect(url);
-  }
+  if (!user && !isPublic) return redirectTo('/login');
+  if (user && isAuthPage) return redirectTo('/dashboard');
 
   return response;
 }

@@ -16,23 +16,21 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
 
-  if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+  if (!code) return NextResponse.redirect(`${origin}/login?error=oauth`);
 
-      // Kunci single-owner: tolak email selain OWNER_EMAIL (jika diisi).
-      if (!isOwnerEmail(user?.email)) {
-        await supabase.auth.signOut({ scope: 'local' });
-        return NextResponse.redirect(`${origin}/login?error=not_owner`);
-      }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) return NextResponse.redirect(`${origin}/login?error=oauth`);
 
-      return NextResponse.redirect(`${origin}/dashboard`);
-    }
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Kunci single-owner: tolak email selain OWNER_EMAIL (jika diisi).
+  if (!isOwnerEmail(user?.email)) {
+    await supabase.auth.signOut({ scope: 'local' });
+    return NextResponse.redirect(`${origin}/login?error=not_owner`);
   }
 
-  return NextResponse.redirect(`${origin}/login`);
+  return NextResponse.redirect(`${origin}/dashboard`);
 }

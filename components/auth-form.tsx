@@ -19,6 +19,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     const code = new URLSearchParams(window.location.search).get('error');
     if (code === 'not_owner') {
       setError('Aplikasi ini hanya untuk pemilik. Email Anda tidak diizinkan.');
+    } else if (code === 'oauth') {
+      setError('Login Google gagal atau kedaluwarsa. Silakan coba lagi.');
     }
   }, []);
 
