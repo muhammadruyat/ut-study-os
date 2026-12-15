@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { GraduationCap, Loader2 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
+import { AUTH_CALLBACK_URL } from '@/lib/site';
 
 type Mode = 'login' | 'register';
+
+const CONFIG_ERROR = 'Konfigurasi aplikasi gagal dimuat. Muat ulang halaman lalu coba lagi.';
 
 export default function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
@@ -34,7 +37,14 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     const email = String(form.get('email') ?? '').trim();
     const password = String(form.get('password') ?? '');
     const fullName = String(form.get('full_name') ?? '').trim();
-    const supabase = createClient();
+
+    let supabase;
+    try {
+      supabase = await createClient();
+    } catch {
+      setLoading(false);
+      return setError(CONFIG_ERROR);
+    }
 
     if (isRegister) {
       const { data, error } = await supabase.auth.signUp({
@@ -42,7 +52,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: AUTH_CALLBACK_URL,
         },
       });
       setLoading(false);
@@ -63,10 +73,15 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
   async function onGoogle() {
     setError(null);
-    const supabase = createClient();
+    let supabase;
+    try {
+      supabase = await createClient();
+    } catch {
+      return setError(CONFIG_ERROR);
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: AUTH_CALLBACK_URL },
     });
     if (error) setError(error.message);
   }

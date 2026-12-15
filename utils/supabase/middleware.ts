@@ -1,30 +1,33 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isOwnerEmail } from '@/utils/owner';
+import { getSupabaseEnv } from './env';
 
 const AUTH_PAGES = ['/login', '/register'];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const path = request.nextUrl.pathname;
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          );
-        },
+  if (path === '/api/config') return response;
+
+  const { url: supabaseUrl, anonKey } = getSupabaseEnv();
+  if (!supabaseUrl || !anonKey) return response;
+
+  const supabase = createServerClient(supabaseUrl, anonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
       },
-    }
-  );
+      setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options)
+        );
+      },
+    },
+  });
 
   // Redirect harus membawa cookie hasil refresh token, kalau tidak sesi bisa putus.
   const redirectTo = (pathname: string, search = '') => {
@@ -52,7 +55,6 @@ export async function updateSession(request: NextRequest) {
     return redirectTo('/login', '?error=not_owner');
   }
 
-  const path = request.nextUrl.pathname;
   const isAuthPage = AUTH_PAGES.includes(path);
   const isPublic = isAuthPage || path.startsWith('/auth');
 

@@ -2,6 +2,8 @@
 
 Aplikasi web untuk mahasiswa baru Universitas Terbuka: matriks Tuton 8 sesi, simulator nilai & syarat UAS, BMP reading pacer, peta 144 SKS, time-blocking, dan tuition cashflow.
 
+**Domain resmi:** https://ut-study-os.nadasaurus.my.id (callback OAuth: https://ut-study-os.nadasaurus.my.id/auth/callback)
+
 **Stack:** Next.js 15 (App Router, Node.js runtime), TypeScript, Tailwind CSS, Lucide, Supabase (Auth + Postgres + RLS), Cloudflare Workers melalui `@opennextjs/cloudflare`.
 
 ## Pengembangan lokal
@@ -27,11 +29,12 @@ Perintah ini menjalankan `opennextjs-cloudflare build` lalu `opennextjs-cloudfla
 3. Isi pengaturan build:
    - **Build command:** `npx @opennextjs/cloudflare build`
    - **Deploy command:** `npx opennextjs-cloudflare deploy`
-4. Isi variabel berikut di **dua tempat**, yaitu **Build variables** (Settings > Build > Build variables and secrets) dan **Runtime variables** (Settings > Variables and Secrets) milik Workers:
+4. Isi variabel berikut di **Runtime variables** (Settings > Variables and Secrets) milik Workers:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+5. Di dashboard Supabase (Authentication > URL Configuration), set **Site URL** ke `https://ut-study-os.nadasaurus.my.id` dan tambahkan `https://ut-study-os.nadasaurus.my.id/auth/callback` ke **Redirect URLs**.
 
-> **Pengingat:** nilai `NEXT_PUBLIC_*` disisipkan ke kode saat build, sedangkan sisi server membacanya saat runtime. Jika salah satu tempat kosong, login atau akses data Supabase akan gagal. Jangan menulis nilai asli di `wrangler.toml` maupun di repositori ini.
+> **Catatan:** nilai Supabase tidak perlu ada saat build. Server membacanya dari runtime, dan browser mengambilnya dari endpoint `/api/config`. Jangan menulis nilai asli di `wrangler.toml` maupun di repositori ini.
 
 Konfigurasi Workers ada di `wrangler.toml` (`main = ".open-next/worker.js"`, binding `ASSETS`, flag `nodejs_compat`) dan konfigurasi OpenNext di `open-next.config.ts`. Aplikasi berjalan di Node.js runtime penuh, jadi `export const runtime = 'edge'` tidak dipakai lagi.
 

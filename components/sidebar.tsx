@@ -11,7 +11,8 @@ export default function Sidebar({ semesterLabel }: { semesterLabel: string }) {
   const router = useRouter();
 
   async function logout() {
-    await createClient().auth.signOut();
+    const supabase = await createClient();
+    await supabase.auth.signOut();
     router.replace('/login');
     router.refresh();
   }
