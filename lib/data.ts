@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ActiveSemester, Course, TutonSession } from './types';
 
 const COURSE_COLS =
-  'id, course_code, course_name, sks, has_practicum, total_bmp_pages, total_uas_questions, target_grade, status';
+  'id, course_code, course_name, sks, has_practicum, total_bmp_pages, pages_read, target_finish_date, total_uas_questions, target_grade, status';
 const SESSION_COLS =
   'id, course_id, session_number, attendance_done, discussion_done, discussion_score, has_assignment, assignment_done, assignment_score, due_date';
 
@@ -17,14 +17,17 @@ export async function getActiveSemester(supabase: SupabaseClient): Promise<Activ
   return (data as ActiveSemester | null) ?? null;
 }
 
-export async function getCoursesWithSessions(supabase: SupabaseClient, semesterId: string) {
-  const { data: courseRows } = await supabase
+export async function getCourses(supabase: SupabaseClient, semesterId: string): Promise<Course[]> {
+  const { data } = await supabase
     .from('courses')
     .select(COURSE_COLS)
     .eq('semester_id', semesterId)
     .order('course_code');
+  return ((data ?? []) as Course[]).map((c) => ({ ...c, pages_read: Number(c.pages_read ?? 0) }));
+}
 
-  const courses = (courseRows ?? []) as Course[];
+export async function getCoursesWithSessions(supabase: SupabaseClient, semesterId: string) {
+  const courses = await getCourses(supabase, semesterId);
   const ids = courses.map((c) => c.id);
 
   let sessions: TutonSession[] = [];
